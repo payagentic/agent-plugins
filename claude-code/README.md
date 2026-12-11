@@ -45,3 +45,7 @@ claude mcp login payagentic
 For plugin installation, use `/mcp` to authenticate instead. Native Claude Code
 acceptance does not establish the separate Claude web connector's registration.
 See [native-client release and acceptance](../OAUTH-NATIVE-CLIENTS.md).
+
+## Service availability
+
+The latest PayAgentic service code blocks the United States and its territories and fails closed when service location cannot be verified. Check deployed service availability and your account eligibility before connecting. Do not bypass a region or permission denial. This package only reads account data; it cannot transfer funds, approve requests or change policies.

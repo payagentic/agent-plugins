@@ -47,3 +47,7 @@ executables, hooks, separate telemetry or credential collection service.
 
 This package is a public-directory review candidate. Public availability begins
 only after successful live acceptance, OpenAI review and publisher activation.
+
+## Service availability
+
+The latest PayAgentic service code blocks the United States and its territories and fails closed when service location cannot be verified. Check deployed service availability and your account eligibility before connecting. Do not bypass a region or permission denial. This package only reads account data; it cannot transfer funds, approve requests or change policies.

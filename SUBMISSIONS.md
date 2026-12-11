@@ -22,3 +22,7 @@ Checked 11 December 2026. A source package, a submitted application, a condition
 ## Local validation and limits
 
 Twelve Node tests cover brand references and n8n triage/export behavior. Run the commands in README. The workflow was not executed in an n8n runtime or against live credentials during this pass. No payment, approval mutation or security access expansion is part of this change. Store tokens, reviewer credentials and raw account evidence only in protected channels.
+
+## Functionality and terms review — 11 December 2026
+
+Read [FUNCTIONALITY-AND-POLICY.md](FUNCTIONALITY-AND-POLICY.md) before resubmission. The latest application source and the six-tool MCP boundary were reviewed; 17 local MCP/deployment-target tests pass after a malformed-upstream-response repair prepared in the application repository. Anthropic crypto eligibility, Cursor direct/indirect-fee eligibility, public privacy details, region-aware reviewer access and deployed host acceptance remain open. Paid API directories require separate settlement and exact-listing evidence. No fresh approval or blanket compliance conclusion is recorded.

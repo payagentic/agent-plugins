@@ -13,6 +13,8 @@ These packages work with their named clients using the documented connection met
 
 The [n8n approval-triage candidate](n8n/README.md) adds a read-only queue review workflow. Before submitting a revision, run its fresh-import and live synthetic-account acceptance procedure.
 
+See the [functionality and platform-policy audit](FUNCTIONALITY-AND-POLICY.md) for the exact six-tool boundary, current eligibility questions and outstanding release evidence.
+
 See [brand assets and logo validation](BRANDING.md). Run all local checks with:
 
 ```sh

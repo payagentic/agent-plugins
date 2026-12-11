@@ -2,6 +2,12 @@
 
 Submission status checked 11 December 2026; see [the evidence ledger](SUBMISSIONS.md). This guide distinguishes installing a package from successfully connecting an account. Hosted account acceptance remains pending. Do not treat a catalog entry or discovered tool names as proof of a working connection.
 
+## Service availability and account data
+
+The latest service code blocks use from the United States and its territories and rejects requests when it cannot establish service location. Check the deployed service and account eligibility before installation. Account data returned by the connector may enter your AI host's conversation and is governed by that host's controls as well as PayAgentic's privacy policy. Do not paste credentials into chat or work around a permission or region denial.
+
+The public plugin exposes six account-reading tools. It cannot send funds, approve requests, modify policies or execute paid API purchases. See [the functionality and policy audit](FUNCTIONALITY-AND-POLICY.md). Source validation and a published package do not establish platform-wide eligibility or a working account connection.
+
 ## Choose your client
 
 | Client or directory | Package status | Account connection |
