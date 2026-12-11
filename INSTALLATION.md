@@ -1,17 +1,17 @@
 # Install PayAgentic skills and account tools
 
-Native-client candidate configuration updated 13 October 2026; historical directory observations retain their original dates. This guide distinguishes installing a package from successfully connecting an account. Hosted account acceptance remains pending. Do not treat a catalog entry or discovered tool names as proof of a working connection.
+Submission status checked 11 December 2026; see [the evidence ledger](SUBMISSIONS.md). This guide distinguishes installing a package from successfully connecting an account. Hosted account acceptance remains pending. Do not treat a catalog entry or discovered tool names as proof of a working connection.
 
 ## Choose your client
 
 | Client or directory | Package status | Account connection |
 |---|---|---|
-| Claude | Version 0.2.2 was verified in the directory on 4 October; 0.2.3 native candidate prepared | Claude Code public OAuth client, fixed port 27895; live acceptance pending |
+| Claude | v0.2.2 published; v0.2.3 update refused; v0.2.4 wording fix prepared | Claude Code public OAuth client, fixed port 27895; live acceptance pending |
 | Codex | Local marketplace review candidate prepared | Codex metadata client with native loopback callback; deployment and live acceptance pending |
-| Cursor | Publisher application submitted on 5 October; approval pending | Review candidate uses a scoped connector key |
-| Hermes | Version 0.2.0 review candidate; catalog review pending | Separately configured hosted OAuth MCP server |
+| Cursor | Application declined 6 October; clarification requested 11 December | Review candidate uses a scoped connector key |
+| Hermes | v0.2.0 candidate; conditional catalog approval, PR still draft | Separately configured hosted OAuth MCP server |
 | skills.sh | Both skills listed; isolated installation verified | Skills alone do not configure an account connection |
-| Smithery | Unlisted preview; six tool definitions discovered | Authenticated OAuth acceptance pending |
+| Smithery | Historical preview only; recheck registry route after October service changes | Authenticated OAuth acceptance pending |
 
 ## Codex: local review candidate
 

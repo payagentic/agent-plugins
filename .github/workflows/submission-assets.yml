@@ -1,0 +1,19 @@
+name: Submission assets
+on:
+  pull_request:
+  push:
+    branches: [codex/public-directory-submissions]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/*.test.mjs n8n/test/*.test.mjs
+      - run: node scripts/check-brand-assets.mjs
+      - run: node n8n/build-workflow.mjs
+      - run: git diff --exit-code -- n8n/approval-triage.workflow.json
