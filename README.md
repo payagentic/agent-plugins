@@ -9,7 +9,18 @@ Start with the [installation guide](INSTALLATION.md) for Codex, Claude, Cursor, 
 - `codex/`: Codex marketplace review source with a read-only OAuth plugin and two skills. The root `.agents/plugins/marketplace.json` points to this package.
 - `hermes/`: portable Agent Plugin with workflow skills; the native Hermes MCP connector is configured separately with OAuth.
 
-The Claude directory lists version 0.2.2 (verified October 4, 2026). Cursor 0.1.0 and Hermes 0.2.0 remain review candidates. The October 13 native-client candidates require the compatible API and protected registry before live acceptance. Production OAuth and authenticated host acceptance remain separate release gates. Claude publication does not establish that account connections work. No Cursor or Hermes marketplace approval is claimed.
+These packages work with their named clients using the documented connection methods. Availability, review outcomes and live account acceptance are tracked separately in [the submission ledger](SUBMISSIONS.md). Package installation alone does not establish a working account connection.
+
+The [n8n approval-triage candidate](n8n/README.md) adds a read-only queue review workflow. Before submitting a revision, run its fresh-import and live synthetic-account acceptance procedure.
+
+See the [functionality and platform-policy audit](FUNCTIONALITY-AND-POLICY.md) for the exact six-tool boundary, current eligibility questions and outstanding release evidence.
+
+See [brand assets and logo validation](BRANDING.md). Run all local checks with:
+
+```sh
+node --test test/*.test.mjs n8n/test/*.test.mjs
+node scripts/check-brand-assets.mjs
+```
 
 ## Standalone skills
 

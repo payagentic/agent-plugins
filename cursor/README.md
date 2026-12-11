@@ -74,3 +74,7 @@ validation does not establish a live authenticated connection. Publication needs
 isolated permission/expiry/revocation/tenant tests, test-credential cleanup and
 publisher approval. Run every tool against a populated review account before
 submission. No payments or spending are needed for this read-only integration.
+
+## Service availability
+
+The latest PayAgentic service code blocks the United States and its territories and fails closed when service location cannot be verified. Check deployed service availability and your account eligibility before connecting. Do not bypass a region or permission denial. This package only reads account data; it cannot transfer funds, approve requests or change policies.

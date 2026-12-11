@@ -37,3 +37,7 @@ hermes mcp add payagentic --url https://mcp.payagentic.ai/mcp --auth oauth
 Complete browser consent using your own PayAgentic account. When a Nous-approved catalog entry is available, use `hermes mcp install payagentic` instead of adding a second server. The skills work with the tools actually discovered by the host. On OAuth discovery or connection failure, stop and report it; do not substitute credentials from another client's store. Disconnect/remove the server through Hermes and revoke the corresponding grant in PayAgentic.
 
 Validated with Hermes 0.21.5 portable Agent Plugin support. No Hermes core or Desktop overrides are included.
+
+## Service availability
+
+The latest PayAgentic service code blocks the United States and its territories and fails closed when service location cannot be verified. Check deployed service availability and your account eligibility before connecting. Do not bypass a region or permission denial. This package only reads account data; it cannot transfer funds, approve requests or change policies.

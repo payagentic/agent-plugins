@@ -1,0 +1,224 @@
+{
+  "name": "PayAgentic approval ageing and expiry review (read-only)",
+  "nodes": [
+    {
+      "id": "run-review",
+      "name": "Run review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "id": "read-pending-approvals",
+      "name": "Read pending approvals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://app.payagentic.ai/v1/approvals",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "pending"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "id": "triage-returned-approvals",
+      "name": "Triage returned approvals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// No network calls or payment mutations. Embedded verbatim in the n8n Code node.\nfunction triage(response, nowMs = Date.now()) {\n  const failed = reason => ({ outcome: 'blocked', reason, needsAttention: true, paymentAuthority: 'none' });\n  if (!Number.isFinite(nowMs)) return failed('invalid_clock');\n  if (!response || response.statusCode !== 200) {\n    const status = Number(response?.statusCode);\n    return failed(status === 401 || status === 403 ? 'authorization_required' : status === 429 ? 'rate_limited' : 'upstream_failed');\n  }\n  const body = response.body;\n  if (!body || !Array.isArray(body.items) || typeof body.hasMore !== 'boolean' || body.items.length > 100) return failed('invalid_response_schema');\n  const counts = { current: 0, ageing: 0, urgent: 0, expired: 0, notPending: 0, invalid: 0, duplicate: 0 };\n  const totals = new Map(); const seen = new Set(); const rows = [];\n  const decimal = value => {\n    if (typeof value !== 'string' || !/^(0|[1-9][0-9]{0,35})(\\.[0-9]{1,18})?$/.test(value)) return null;\n    const [whole, fraction = ''] = value.split('.');\n    return BigInt(whole) * 10n ** 18n + BigInt(fraction.padEnd(18, '0'));\n  };\n  for (const [index, item] of body.items.entries()) {\n    const row = { row: index + 1 };\n    const created = typeof item?.createdAt === 'string' ? Date.parse(item.createdAt) : NaN;\n    const expires = typeof item?.expiresAt === 'string' ? Date.parse(item.expiresAt) : NaN;\n    const amount = decimal(item?.amount);\n    if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 128 || !Number.isFinite(created) || !Number.isFinite(expires) || created > nowMs || expires < created || amount === null || !/^[A-Z0-9]{2,12}$/.test(item.currency || '') || !['pending', 'approved', 'rejected'].includes(item.status)) {\n      counts.invalid++; rows.push({ ...row, category: 'invalid' }); continue;\n    }\n    if (seen.has(item.id)) { counts.duplicate++; rows.push({ ...row, category: 'duplicate' }); continue; }\n    seen.add(item.id);\n    if (item.status !== 'pending') { counts.notPending++; rows.push({ ...row, category: 'notPending' }); continue; }\n    const ageHours = (nowMs - created) / 3600000;\n    const remainingHours = (expires - nowMs) / 3600000;\n    const category = remainingHours <= 0 ? 'expired' : remainingHours <= 2 ? 'urgent' : ageHours >= 24 ? 'ageing' : 'current';\n    counts[category]++;\n    // No floating point amounts, no cross-currency total, no expired payment total.\n    if (category !== 'expired') totals.set(item.currency, (totals.get(item.currency) || 0n) + amount);\n    rows.push({ ...row, category, ageHours: Math.floor(ageHours), expiresInHours: Math.floor(remainingHours) });\n  }\n  const format = n => {\n    const whole = n / 10n ** 18n; const fraction = (n % 10n ** 18n).toString().padStart(18, '0').replace(/0+$/, '');\n    return whole.toString() + (fraction ? '.' + fraction : '');\n  };\n  // The API documents a 100-row cap; do not claim a complete queue at that cap.\n  const incomplete = body.hasMore || !!body.nextCursor || body.items.length === 100;\n  return {\n    outcome: 'review_report', paymentAuthority: 'none',\n    coverage: incomplete ? 'incomplete_queue' : 'returned_queue',\n    needsAttention: incomplete || Object.entries(counts).some(([k, v]) => k !== 'current' && v > 0),\n    checkedAt: new Date(nowMs).toISOString(), counts,\n    activePendingAmountsByCurrency: Object.fromEntries([...totals.entries()].sort().map(([c, n]) => [c, format(n)])),\n    rows,\n  };\n}\n\nreturn [{ json: triage($input.first().json) }];"
+      },
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "id": "needs-human-attention",
+      "name": "Needs human attention",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "attention",
+              "leftValue": "={{ $json.needsAttention }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        780,
+        300
+      ]
+    },
+    {
+      "id": "human-review-required",
+      "name": "Human review required",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(item => ({ json: { ...item.json, nextAction: 'Review the pending queue in PayAgentic. This workflow cannot approve or reject a payment.' } }));"
+      },
+      "position": [
+        1050,
+        180
+      ]
+    },
+    {
+      "id": "no-queue-alert",
+      "name": "No queue alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(item => ({ json: { ...item.json, nextAction: 'No ageing or expiry alert in the returned queue; this is not payment authorization.' } }));"
+      },
+      "position": [
+        1050,
+        420
+      ]
+    },
+    {
+      "id": "setup-and-safety",
+      "name": "Setup and safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Setup before running\n1. Create a dedicated connector credential limited to reading approvals in PayAgentic.\n2. In the HTTP node select your own Header Auth credential: Authorization = Bearer YOUR_SCOPED_KEY. Never put it in JSON or chat.\n3. Use only your synthetic organization for review. Confirm access manually in a fresh import.\n4. Fixed production GET endpoint; for staging edit it to https://app.staging.payagentic.ai/v1/approvals before attaching staging credentials. Redirects are disabled.\n5. Manual trigger only. No approvals, transfers, funding, emails or scheduled work.\n6. The Code node outputs sanitized row numbers, age/expiry bands and separate currency totals. Raw HTTP output still contains account data; use a trusted n8n workspace and restricted execution access.",
+        "height": 420,
+        "width": 570
+      },
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "id": "what-this-report-means",
+      "name": "What this report means",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Review guide\nUrgent: expires within 2 hours. Ageing: pending for at least 24 hours. Expired: deadline passed.\nHTTP authorization/rate-limit/errors produce blocked results. Malformed rows, duplicates and pagination/capped queues require attention. They never become a clean bill of health.\nCurrency totals use exact decimals and exclude expired, duplicate, invalid and non-pending rows. No currency conversion or spend decision is made.\nBefore submission: import into a fresh supported n8n instance, attach a synthetic read-only credential, execute all described branches and record the version/results. Local tests alone do not prove n8n runtime or live API acceptance.",
+        "height": 400,
+        "width": 570
+      },
+      "position": [
+        640,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Run review": {
+      "main": [
+        [
+          {
+            "node": "Read pending approvals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read pending approvals": {
+      "main": [
+        [
+          {
+            "node": "Triage returned approvals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage returned approvals": {
+      "main": [
+        [
+          {
+            "node": "Needs human attention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs human attention": {
+      "main": [
+        [
+          {
+            "node": "Human review required",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No queue alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

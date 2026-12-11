@@ -2,9 +2,9 @@
 
 Inspect wallets, stablecoin balances, recent transactions, policies, agents and approval status. The six hosted tools are `list_wallets`, `get_balance`, `list_recent_transactions`, `list_policies`, `payagentic_list_agents` and `payagentic_list_approvals`. They cannot initiate payments, fund wallets, approve requests or change policies.
 
-## Release status
+## Compatibility
 
-Version 0.2.2 was verified in the Claude directory on 4 October 2026. This 0.2.3 candidate adds explicit Claude Code public-client configuration and fixed callback port 27895; it is not a verified directory update. The compatible API and protected registry must be deployed before native acceptance. Production consent, tools, refresh and disconnect still require recorded acceptance.
+Works with Claude through the declared hosted MCP connector. This 0.2.4 candidate retains the public OAuth client and fixed callback port 27895. Deploy the compatible API and protected registry before native acceptance. Record production consent, tools, refresh and disconnect results separately.
 
 ## Privacy and network behavior
 
@@ -28,7 +28,7 @@ License: MIT (LICENSE)
 
 ## Claude setup
 
-Install the plugin from its approved directory listing when available. Before approval, use a local review installation of this folder. Complete Claude's browser OAuth authorization for the declared MCP endpoint; do not supply a shared API key. The host discovers the server's OAuth metadata. For Claude Code, this candidate declares `oauth.clientId: payagentic-claude-code` and `oauth.callbackPort: 27895`; keep that port free locally. No client secret is needed. If discovery or sign-in fails, stop and report the connection error; the hosted deployment must be fixed.
+Install this folder for an authorized local review, or use the host's installation flow when available. Complete Claude's browser OAuth authorization for the declared MCP endpoint; do not supply a shared API key. The host discovers the server's OAuth metadata. For Claude Code, this candidate declares `oauth.clientId: payagentic-claude-code` and `oauth.callbackPort: 27895`; keep that port free locally. No client secret is needed. If discovery or sign-in fails, stop and report the connection error; the hosted deployment must be fixed.
 
 The plugin references one hosted connector. Pair its connector and bundle listings under the same publisher organization to avoid duplicate tools. Disconnect in Claude and revoke the grant in PayAgentic's Developers → MCP servers page.
 
@@ -45,3 +45,7 @@ claude mcp login payagentic
 For plugin installation, use `/mcp` to authenticate instead. Native Claude Code
 acceptance does not establish the separate Claude web connector's registration.
 See [native-client release and acceptance](../OAUTH-NATIVE-CLIENTS.md).
+
+## Service availability
+
+The latest PayAgentic service code blocks the United States and its territories and fails closed when service location cannot be verified. Check deployed service availability and your account eligibility before connecting. Do not bypass a region or permission denial. This package only reads account data; it cannot transfer funds, approve requests or change policies.
